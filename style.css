@@ -1,0 +1,200 @@
+:root {
+    --board-bg: #e2b36e; /* 棋盤木頭底色 */
+    --board-line: #333;
+    --hover-bg: rgba(0,0,0,0.1);
+}
+
+body {
+    font-family: "Helvetica Neue", Helvetica, Arial, "PingFang TC", "黑體-繁", "Heiti TC", "蘋果儷中黑", "Apple LiGothic Medium", "微軟正黑體", "Microsoft JhengHei", sans-serif;
+    background-color: #f4f6f9;
+    color: #333;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+}
+
+.container {
+    background: #fff;
+    padding: 25px 40px 40px;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    text-align: center;
+    max-width: 100%;
+}
+
+h1 {
+    margin-top: 0;
+    margin-bottom: 10px;
+    color: #2c3e50;
+}
+
+.instruction {
+    color: #7f8c8d;
+    font-size: 0.95rem;
+    margin-bottom: 25px;
+}
+
+.game-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    font-size: 1.2rem;
+    font-weight: bold;
+}
+
+.black-text {
+    color: #111;
+}
+
+.white-text {
+    color: #999;
+}
+
+.win-text {
+    color: #e74c3c;
+    animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+}
+
+#restart-btn {
+    padding: 10px 20px;
+    font-size: 1rem;
+    font-weight: bold;
+    background-color: #3498db;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.2s, transform 0.1s;
+}
+
+#restart-btn:hover {
+    background-color: #2980b9;
+}
+
+#restart-btn:active {
+    transform: scale(0.95);
+}
+
+.board {
+    display: grid;
+    /* 15x15 標準五子棋盤 */
+    grid-template-columns: repeat(15, 34px);
+    grid-template-rows: repeat(15, 34px);
+    background-color: var(--board-bg);
+    padding: 15px;
+    border: 3px solid #6b4317;
+    border-radius: 6px;
+    margin: 0 auto;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+}
+
+/* 棋盤格線容器 */
+.cell {
+    position: relative;
+    width: 34px;
+    height: 34px;
+    cursor: pointer;
+}
+
+/* 畫十字線 */
+.cell::before, .cell::after {
+    content: '';
+    position: absolute;
+    background-color: var(--board-line);
+    z-index: 1;
+    transition: background-color 0.2s;
+}
+
+/* 垂直線 */
+.cell::after {
+    left: 50%;
+    top: 0;
+    height: 100%;
+    width: 2px;
+    transform: translateX(-50%);
+}
+
+/* 水平線 */
+.cell::before {
+    top: 50%;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    transform: translateY(-50%);
+}
+
+/* 處理邊緣的線條不要超出外框 */
+.cell[data-row="0"]::after { top: 50%; height: 50%; }
+.cell[data-row="14"]::after { height: 50%; }
+.cell[data-col="0"]::before { left: 50%; width: 50%; }
+.cell[data-col="14"]::before { width: 50%; }
+
+/* Hover 提示效果 */
+.cell:not(.has-piece):hover::after,
+.cell:not(.has-piece):hover::before {
+    background-color: #e74c3c;
+}
+
+.cell:not(.has-piece):hover {
+    background-color: var(--hover-bg);
+}
+
+/* 棋子 */
+.piece {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    z-index: 2;
+    box-shadow: 2px 2px 5px rgba(0,0,0,0.4);
+    pointer-events: none;
+    animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+@keyframes popIn {
+    to { transform: translate(-50%, -50%) scale(1); }
+}
+
+.piece.black {
+    background: radial-gradient(circle at 30% 30%, #555, #111);
+}
+
+.piece.white {
+    background: radial-gradient(circle at 30% 30%, #fff, #ccc);
+}
+
+/* 響應式：手機版縮小棋盤 */
+@media (max-width: 600px) {
+    .container {
+        padding: 15px 20px 25px;
+    }
+    .board {
+        grid-template-columns: repeat(15, 22px);
+        grid-template-rows: repeat(15, 22px);
+        padding: 10px;
+    }
+    .cell {
+        width: 22px;
+        height: 22px;
+    }
+    .piece {
+        width: 18px;
+        height: 18px;
+    }
+    .game-info {
+        flex-direction: column;
+        gap: 15px;
+    }
+}
